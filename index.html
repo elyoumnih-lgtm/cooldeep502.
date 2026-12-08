@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110d">
+<title>COOLDEEP502 DJ Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h2>COOLDEEP502</h2>
+<small>DJ STUDIO</small>
+</header>
+
+<main>
+<h1>MAKE YOUR OWN SOUND</h1>
+
+<section class="panel">
+<h3>BEAT MAKER</h3>
+<label>BPM: <strong id="bpm">120</strong></label>
+<input type="range" min="60" max="180" value="120" id="tempo">
+<div id="tracks"></div>
+<button id="play">▶ PLAY</button>
+<button id="stop">■ STOP</button>
+</section>
+
+<section class="panel">
+<h3>SYNTH KEYS</h3>
+<div id="keys"></div>
+</section>
+
+<section class="panel">
+<h3>MASTER MIXER</h3>
+<input type="range" min="0" max="100" value="80" id="volume">
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
+ 
