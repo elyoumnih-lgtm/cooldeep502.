@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07110d;
+ color:#f2f8f3;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+header{
+ padding:15px;
+ border-bottom:1px solid #26392e;
+ color:#a7ff58;
+}
+header small{display:block;color:#89998d}
+main{max-width:700px;margin:auto}
+h1{font-size:32px;color:#a7ff58}
+.panel{
+ background:#122019;
+ border:1px solid #304638;
+ border-radius:15px;
+ padding:20px;
+ margin:20px 0;
+}
+button{
+ background:#a7ff58;
+ color:#07110d;
+ border:0;
+ border-radius:8px;
+ padding:13px 20px;
+ font-weight:bold;
+ margin:5px;
+}
+input{accent-color:#a7ff58;width:100%}
+#tracks button{width:35px;height:35px;padding:0;background:#293b30;color:white}
+#tracks button.active{background:#a7ff58;color:black}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#keys button{height:65px}
+ 
