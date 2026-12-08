@@ -1,0 +1,20 @@
+
+{
+  "name": "COOLDEEP502 DJ Studio",
+  "short_name": "COOLDEEP502",
+  "description": "Professional Mobile DJ Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07110d",
+  "theme_color": "#07110d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
