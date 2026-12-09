@@ -1,174 +1,181 @@
 
-const tracks = [
-  {name:"KICK", steps:[0,4,8,12], freq:55},
-  {name:"SNARE", steps:[4,12], freq:180},
-  {name:"HI-HAT", steps:[2,6,10,14], freq:7000},
-  {name:"CLAP", steps:[4,12], freq:1200}
-];
+const decks = {
+  A: { audio: new Audio(), gain: null, filters: [], cue: 0 },
+  B: { audio: new Audio(), gain: null, filters: [], cue: 0 }
+};
 
-let bpm = 120;
-let step = 0;
-let playing = false;
-let timer = null;
-let audio = null;
-let master = null;
+let audioContext;
+let masterGain;
+let crossfader = 0.5;
 
-function initAudio(){
-  if(!audio){
-    audio = new (window.AudioContext || window.webkitAudioContext)();
-    master = audio.createGain();
-    master.gain.value = 0.8;
-    master.connect(audio.destination);
-  }
-  if(audio.state === "suspended") audio.resume();
-}
-
-function sound(type){
-  initAudio();
-
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-
-  if(type === "KICK"){
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(150,audio.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(40,audio.currentTime+0.15);
-  }else{
-    osc.type = "triangle";
-    osc.frequency.value = tracks.find(t=>t.name===type).freq;
-  }
-
-  gain.gain.setValueAtTime(0.5,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.2);
-
-  osc.connect(gain);
-  gain.connect(master);
-  osc.start();
-  osc.stop(audio.currentTime+0.21);
-}
-
-function createTracks(){
-  const area = document.getElementById("tracks");
-  area.innerHTML = "";
-
-  tracks.forEach(track=>{
-    const row = document.createElement("div");
-    row.innerHTML = "<p>"+track.name+"</p>";
-
-    for(let i=0;i<16;i++){
-      const btn = document.createElement("button");
-      btn.textContent = i+1;
-
-      if(track.steps.includes(i)){
-        btn.classList.add("active");
-      }
-
-      btn.onclick = ()=>{
-        if(track.steps.includes(i)){
-          track.steps = track.steps.filter(x=>x!==i);
-          btn.classList.remove("active");
-        }else{
-          track.steps.push(i);
-          btn.classList.add("active");
-          sound(track.name);
-        }
-      };
-
-      row.appendChild(btn);
+function initAudio() {
+  if (audioContext) {
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
     }
+    return;
+  }
 
-    area.appendChild(row);
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+  masterGain = audioContext.createGain();
+  masterGain.gain.value = 0.8;
+  masterGain.connect(audioContext.destination);
+
+  Object.keys(decks).forEach(id => {
+    const d = decks[id];
+
+    d.source = audioContext.createMediaElementSource(d.audio);
+
+    d.filters = [
+      audioContext.createBiquadFilter(),
+      audioContext.createBiquadFilter(),
+      audioContext.createBiquadFilter()
+    ];
+
+    d.filters[0].type = "lowshelf";
+    d.filters[0].frequency.value = 250;
+
+    d.filters[1].type = "peaking";
+    d.filters[1].frequency.value = 1000;
+
+    d.filters[2].type = "highshelf";
+    d.filters[2].frequency.value = 4000;
+
+    d.gain = audioContext.createGain();
+
+    d.source.connect(d.filters[0]);
+    d.filters[0].connect(d.filters[1]);
+    d.filters[1].connect(d.filters[2]);
+    d.filters[2].connect(d.gain);
+    d.gain.connect(masterGain);
+  });
+
+  updateCrossfader();
+}
+
+function updateCrossfader() {
+  if (!audioContext) return;
+
+  const angle = crossfader * Math.PI / 2;
+
+  decks.A.gain.gain.value = Math.cos(angle);
+  decks.B.gain.gain.value = Math.sin(angle);
+}
+
+function playDeck(id) {
+  initAudio();
+  const d = decks[id];
+
+  if (!d.audio.src) {
+    alert("Load a music track first!");
+    return;
+  }
+
+  d.audio.play().catch(() => {
+    alert("Unable to play this track.");
   });
 }
 
-function playBeat(){
-  if(!playing) return;
-
-  tracks.forEach(track=>{
-    if(track.steps.includes(step)){
-      sound(track.name);
-    }
-  });
-
-  step = (step+1)%16;
-
-  const speed = 60000 / bpm / 4;
-  timer = setTimeout(playBeat,speed);
+function pauseDeck(id) {
+  decks[id].audio.pause();
 }
 
-document.getElementById("play").onclick = ()=>{
-  initAudio();
+function stopDeck(id) {
+  const d = decks[id];
+  d.audio.pause();
+  d.audio.currentTime = 0;
+  updateDisplay(id);
+}
 
-  if(playing) return;
+function cueDeck(id) {
+  const d = decks[id];
+  if (!d.audio.src) return;
 
-  playing = true;
-  step = 0;
-  playBeat();
-
-  document.getElementById("play").textContent = "Ⅱ PAUSE";
-};
-
-document.getElementById("stop").onclick = ()=>{
-  playing = false;
-  clearTimeout(timer);
-  step = 0;
-
-  document.getElementById("play").textContent = "▶ PLAY";
-};
-
-document.getElementById("tempo").oninput = e=>{
-  bpm = Number(e.target.value);
-  document.getElementById("bpm").textContent = bpm;
-};
-
-document.getElementById("volume").oninput = e=>{
-  if(master){
-    master.gain.value = Number(e.target.value)/100;
+  if (!d.audio.paused) {
+    d.cue = d.audio.currentTime;
+    d.audio.pause();
+  } else {
+    d.audio.currentTime = d.cue;
+    playDeck(id);
   }
-};
+}
 
-const notes = [
-  ["C",261.63],["D",293.66],
-  ["E",329.63],["F",349.23],
-  ["G",392],["A",440],
-  ["B",493.88],["C2",523.25]
-];
+function updateDisplay(id) {
+  const d = decks[id];
+  const current = d.audio.currentTime || 0;
+  const duration = d.audio.duration || 0;
 
-function createKeys(){
-  const area = document.getElementById("keys");
+  const format = s => {
+    if (!Number.isFinite(s)) s = 0;
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return String(m).padStart(2, "0") + ":" +
+      String(sec).padStart(2, "0");
+  };
 
-  notes.forEach(note=>{
-    const btn = document.createElement("button");
-    btn.textContent = note[0];
+  document.getElementById("elapsed" + id).textContent = format(current);
+  document.getElementById("time" + id).textContent =
+    format(current) + " / " + format(duration);
+}
 
-    btn.onpointerdown = e=>{
-      e.preventDefault();
+["A", "B"].forEach(id => {
+  const d = decks[id];
+
+  document.getElementById("file" + id).addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    d.audio.pause();
+    if (d.audio.src.startsWith("blob:")) {
+      URL.revokeObjectURL(d.audio.src);
+    }
+
+    d.audio.src = URL.createObjectURL(file);
+    d.audio.load();
+
+    document.getElementById("title" + id).textContent = file.name;
+    d.cue = 0;
+  });
+
+  d.audio.addEventListener("loadedmetadata", () => updateDisplay(id));
+  d.audio.addEventListener("timeupdate", () => updateDisplay(id));
+
+  document.getElementById("volume" + id).addEventListener("input", e => {
+    initAudio();
+    const volume = Number(e.target.value) / 100;
+    d.gain.gain.value = volume;
+  });
+
+  document.getElementById("pitch" + id).addEventListener("input", e => {
+    const pitch = Number(e.target.value);
+    d.audio.playbackRate = 1 + pitch / 100;
+    document.getElementById("pitchVal" + id).textContent =
+      pitch + "%";
+  });
+
+  ["bass", "mid", "high"].forEach((name, index) => {
+    document.getElementById(name + id).addEventListener("input", e => {
       initAudio();
+      d.filters[index].gain.value = Number(e.target.value);
+    });
+  });
+});
 
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
+document.getElementById("masterVolume").addEventListener("input", e => {
+  initAudio();
+  masterGain.gain.value = Number(e.target.value) / 100;
+});
 
-      osc.type = "triangle";
-      osc.frequency.value = note[1];
+document.getElementById("crossfader").addEventListener("input", e => {
+  initAudio();
+  crossfader = Number(e.target.value) / 100;
+  updateCrossfader();
+});
 
-      gain.gain.setValueAtTime(0.3,audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.5);
-
-      osc.connect(gain);
-      gain.connect(master);
-
-      osc.start();
-      osc.stop(audio.currentTime+0.51);
-    };
-
-    area.appendChild(btn);
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service Worker:", error));
   });
 }
-
-createTracks();
-createKeys();
-
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js");
-}
- 
