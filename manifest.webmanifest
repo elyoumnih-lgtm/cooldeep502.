@@ -1,5 +1,5 @@
-
 {
+  "id": "/",
   "name": "COOLDEEP502 DJ Studio",
   "short_name": "COOLDEEP502",
   "description": "Professional Mobile DJ Studio",
@@ -15,6 +15,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./cooldeep-dj-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
