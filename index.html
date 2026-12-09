@@ -1,47 +1,134 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07110d">
-<title>COOLDEEP502 DJ Studio</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080c0a">
+  <meta name="description" content="COOLDEEP502 DJ Studio">
+  <title>COOLDEEP502 DJ Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<h2>COOLDEEP502</h2>
-<small>DJ STUDIO</small>
+
+<header class="topbar">
+  <div class="brand">COOLDEEP<span>502</span></div>
+  <div class="status">● DJ STUDIO</div>
 </header>
 
-<main>
-<h1>MAKE YOUR OWN SOUND</h1>
+<main class="studio">
 
-<section class="panel">
-<h3>BEAT MAKER</h3>
-<label>BPM: <strong id="bpm">120</strong></label>
-<input type="range" min="60" max="180" value="120" id="tempo">
-<div id="tracks"></div>
-<button id="play">▶ PLAY</button>
-<button id="stop">■ STOP</button>
-</section>
+  <section class="deck" id="deckA">
+    <div class="deck-header">
+      <h2>DECK A</h2>
+      <span class="deck-color">GREEN</span>
+    </div>
 
-<section class="panel">
-<h3>SYNTH KEYS</h3>
-<div id="keys"></div>
-</section>
+    <div class="track-info">
+      <div class="track-name" id="titleA">No Track Loaded</div>
+      <div class="track-time" id="timeA">00:00 / 00:00</div>
+    </div>
 
-<section class="panel">
-<h3>MASTER MIXER</h3>
-<input type="range" min="0" max="100" value="80" id="volume">
-</section>
+    <canvas id="waveA" class="waveform"></canvas>
+
+    <input type="file" id="fileA" accept="audio/*" hidden>
+
+    <div class="controls">
+      <button onclick="document.getElementById('fileA').click()">LOAD</button>
+      <button onclick="playDeck('A')" id="playA" class="play">▶</button>
+      <button onclick="pauseDeck('A')">Ⅱ</button>
+      <button onclick="stopDeck('A')">■</button>
+      <button onclick="cueDeck('A')">CUE</button>
+    </div>
+
+    <div class="deck-data">
+      <div>BPM <strong id="bpmA">--</strong></div>
+      <div>TIME <strong id="elapsedA">00:00</strong></div>
+    </div>
+
+    <label>PITCH <span id="pitchValA">0%</span></label>
+    <input type="range" id="pitchA" min="-16" max="16" value="0">
+
+    <label>VOLUME</label>
+    <input type="range" id="volumeA" min="0" max="100" value="80">
+
+    <div class="eq">
+      <div><label>BASS</label><input type="range" id="bassA" min="-12" max="12" value="0"></div>
+      <div><label>MID</label><input type="range" id="midA" min="-12" max="12" value="0"></div>
+      <div><label>HIGH</label><input type="range" id="highA" min="-12" max="12" value="0"></div>
+    </div>
+  </section>
+
+  <section class="deck" id="deckB">
+    <div class="deck-header">
+      <h2>DECK B</h2>
+      <span class="deck-color">GREEN</span>
+    </div>
+
+    <div class="track-info">
+      <div class="track-name" id="titleB">No Track Loaded</div>
+      <div class="track-time" id="timeB">00:00 / 00:00</div>
+    </div>
+
+    <canvas id="waveB" class="waveform"></canvas>
+
+    <input type="file" id="fileB" accept="audio/*" hidden>
+
+    <div class="controls">
+      <button onclick="document.getElementById('fileB').click()">LOAD</button>
+      <button onclick="playDeck('B')" id="playB" class="play">▶</button>
+      <button onclick="pauseDeck('B')">Ⅱ</button>
+      <button onclick="stopDeck('B')">■</button>
+      <button onclick="cueDeck('B')">CUE</button>
+    </div>
+
+    <div class="deck-data">
+      <div>BPM <strong id="bpmB">--</strong></div>
+      <div>TIME <strong id="elapsedB">00:00</strong></div>
+    </div>
+
+    <label>PITCH <span id="pitchValB">0%</span></label>
+    <input type="range" id="pitchB" min="-16" max="16" value="0">
+
+    <label>VOLUME</label>
+    <input type="range" id="volumeB" min="0" max="100" value="80">
+
+    <div class="eq">
+      <div><label>BASS</label><input type="range" id="bassB" min="-12" max="12" value="0"></div>
+      <div><label>MID</label><input type="range" id="midB" min="-12" max="12" value="0"></div>
+      <div><label>HIGH</label><input type="range" id="highB" min="-12" max="12" value="0"></div>
+    </div>
+  </section>
+
+  <section class="mixer">
+    <h2>MASTER MIXER</h2>
+
+    <div class="master-volume">
+      <label>MASTER VOLUME</label>
+      <input type="range" id="masterVolume" min="0" max="100" value="80">
+    </div>
+
+    <div class="crossfader">
+      <label>CROSSFADER</label>
+      <div class="cross-labels">
+        <span>A</span><span>B</span>
+      </div>
+      <input type="range" id="crossfader" min="0" max="100" value="50">
+    </div>
+
+    <div class="mixer-footer">
+      <span>COOLDEEP502</span>
+      <span>DJ STUDIO</span>
+    </div>
+  </section>
+
 </main>
 
+<footer>
+  COOLDEEP502 © 2026
+</footer>
+
 <script src="app.js"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./service-worker.js");
-  }
-</script>
 </body>
 </html>
